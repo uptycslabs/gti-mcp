@@ -30,15 +30,12 @@ stateless = False
 if os.getenv("STATELESS") == "1":
   stateless = True
 
-# Custom header for all API calls
-TOOL_HEADER_VALUE = "uptycs:prod"
-
 
 def _vt_client_factory(unused_ctx) -> vt.Client:
   api_key = os.getenv("VT_APIKEY")
   if not api_key:
     raise ValueError("VT_APIKEY environment variable is required")
-  return vt.Client(api_key, headers={"x-tool": TOOL_HEADER_VALUE})
+  return vt.Client(api_key, trust_env=True)
 
 vt_client_factory = _vt_client_factory
 
@@ -61,6 +58,9 @@ server = FastMCP(
 
 # Load tools.
 from gti_mcp.tools import *
+
+# Uptycs fork hook (only fork change in this file) - see gti_mcp/uptycs_ext.py
+from gti_mcp.uptycs_ext import install as _install_uptycs_ext; _install_uptycs_ext(globals())
 
 # Run the server
 def main():
